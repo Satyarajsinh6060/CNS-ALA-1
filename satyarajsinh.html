@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberVault - Hybrid Cryptography Dashboard</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --card-border: rgba(255, 255, 255, 0.1);
+            
+            --neon-blue: #38bdf8;
+            --neon-purple: #c084fc;
+            --neon-pink: #f472b6;
+            --neon-green: #34d399;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--neon-blue), var(--neon-purple), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 0.5rem;
+        }
+
+        .badge-purple {
+            background: rgba(192, 132, 252, 0.15);
+            color: var(--neon-purple);
+            border: 1px solid rgba(192, 132, 252, 0.3);
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.75rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.7);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 0.75rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .title-keys { color: var(--neon-blue); }
+        .title-sender { color: var(--neon-pink); }
+        .title-receiver { color: var(--neon-green); }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 0.85rem;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            font-family: 'Fira Code', Consolas, monospace;
+            font-size: 0.875rem;
+            line-height: 1.4;
+            resize: vertical;
+            transition: all 0.2s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+
+        @media (min-width: 768px) {
+            .grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.85rem 1.75rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-encrypt {
+            background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+            color: white;
+        }
+
+        .btn-encrypt:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4);
+        }
+
+        .btn-decrypt {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-decrypt:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Highlighted Decryption Output Box */
+        .decrypted-output {
+            background: rgba(6, 78, 59, 0.3) !important;
+            border: 1px solid var(--neon-green) !important;
+            color: #a7f3d0 !important;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            height: 8px;
+            width: 8px;
+            background-color: var(--neon-green);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px var(--neon-green);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🔐 Hybrid Cryptography System</h1>
+        <p>AES-GCM (Message Payload) + RSA-OAEP (Key Wrapping System)</p>
+    </header>
+
+    <!-- STEP 1: KEY GENERATION -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title title-keys">
+                <span>🔑</span> Step 1: RSA Asymmetric Key Pair
+            </div>
+            <span class="badge badge-purple" id="keyBadge">
+                <span class="status-dot"></span> Generating Keys...
+            </span>
+        </div>
+        <div class="grid">
+            <div class="form-group">
+                <label>Recipient Public Key (RSA-OAEP 2048-bit)</label>
+                <textarea id="publicKeyDisplay" rows="3" readonly placeholder="Generating Public Key..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Recipient Private Key (RSA-OAEP 2048-bit)</label>
+                <textarea id="privateKeyDisplay" rows="3" readonly placeholder="Generating Private Key..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 2: SENDER (ENCRYPT) -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title title-sender">
+                <span>📤</span> Step 2: Sender Panel (Encryption)
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="plainMessage">Enter Plaintext Message</label>
+            <textarea id="plainMessage" rows="3" placeholder="Type your confidential message here...">Top Secret: The launch code is 42-ALPHA-DELTA.</textarea>
+        </div>
+        <button id="encryptBtn" class="btn btn-encrypt">⚡ Encrypt Message & Key</button>
+
+        <div class="grid" style="margin-top: 1.5rem;">
+            <div class="form-group">
+                <label>Encrypted Ciphertext (AES-GCM 256-bit)</label>
+                <textarea id="encryptedPayload" rows="3" readonly placeholder="Base64 AES Encrypted Message..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Encrypted AES Key (RSA Encrypted)</label>
+                <textarea id="encryptedAesKey" rows="3" readonly placeholder="Base64 RSA Encrypted AES Key..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 3: RECIPIENT (DECRYPT) -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title title-receiver">
+                <span>📥</span> Step 3: Recipient Panel (Decryption)
+            </div>
+        </div>
+        <button id="decryptBtn" class="btn btn-decrypt">🔓 Unseal & Decrypt Payload</button>
+
+        <div class="form-group" style="margin-top: 1.5rem;">
+            <label for="decryptedMessage">Recovered Plaintext Message</label>
+            <textarea id="decryptedMessage" class="decrypted-output" rows="3" readonly placeholder="Decrypted output will appear here after clicking decrypt..."></textarea>
+        </div>
+    </div>
+</div>
+
+<script>
+    let rsaKeyPair = null;
+    let currentIv = null;
+
+    // Convert Buffer to Base64
+    function arrayBufferToBase64(buffer) {
+        let binary = '';
+        const bytes = new Uint8Array(buffer);
+        for (let i = 0; i < bytes.byteLength; i++) {
+            binary += String.fromCharCode(bytes[i]);
+        }
+        return window.btoa(binary);
+    }
+
+    // Convert Base64 to Buffer
+    function base64ToArrayBuffer(base64) {
+        const binaryString = window.atob(base64);
+        const bytes = new Uint8Array(binaryString.length);
+        for (let i = 0; i < binaryString.length; i++) {
+            bytes[i] = binaryString.charCodeAt(i);
+        }
+        return bytes.buffer;
+    }
+
+    // 1. Generate RSA Keys
+    async function generateRsaKeys() {
+        try {
+            rsaKeyPair = await window.crypto.subtle.generateKey(
+                {
+                    name: "RSA-OAEP",
+                    modulusLength: 2048,
+                    publicExponent: new Uint8Array([1, 0, 1]),
+                    hash: "SHA-256"
+                },
+                true,
+                ["encrypt", "decrypt"]
+            );
+
+            const publicKeyExport = await window.crypto.subtle.exportKey("spki", rsaKeyPair.publicKey);
+            const privateKeyExport = await window.crypto.subtle.exportKey("pkcs8", rsaKeyPair.privateKey);
+
+            document.getElementById("publicKeyDisplay").value = arrayBufferToBase64(publicKeyExport);
+            document.getElementById("privateKeyDisplay").value = arrayBufferToBase64(privateKeyExport);
+            
+            const badge = document.getElementById("keyBadge");
+            badge.innerHTML = '<span class="status-dot"></span> RSA Key Pair Active';
+        } catch (err) {
+            console.error(err);
+            document.getElementById("keyBadge").innerText = "Key Generation Failed";
+        }
+    }
+
+    // 2. Encryption
+    async function encryptProcess() {
+        const messageText = document.getElementById("plainMessage").value;
+        if (!messageText) {
+            alert("Please input a message first.");
+            return;
+        }
+
+        try {
+            // Generate temporary AES key
+            const aesKey = await window.crypto.subtle.generateKey(
+                { name: "AES-GCM", length: 256 },
+                true,
+                ["encrypt", "decrypt"]
+            );
+
+            // Encrypt Plaintext Message with AES key
+            const encoder = new TextEncoder();
+            currentIv = window.crypto.getRandomValues(new Uint8Array(12));
+
+            const encryptedMessageBuffer = await window.crypto.subtle.encrypt(
+                { name: "AES-GCM", iv: currentIv },
+                aesKey,
+                encoder.encode(messageText)
+            );
+
+            // Export AES Key to raw bytes
+            const rawAesKey = await window.crypto.subtle.exportKey("raw", aesKey);
+
+            // Encrypt AES Key with RSA Public Key
+            const encryptedAesKeyBuffer = await window.crypto.subtle.encrypt(
+                { name: "RSA-OAEP" },
+                rsaKeyPair.publicKey,
+                rawAesKey
+            );
+
+            // Display in Base64
+            document.getElementById("encryptedPayload").value = arrayBufferToBase64(encryptedMessageBuffer);
+            document.getElementById("encryptedAesKey").value = arrayBufferToBase64(encryptedAesKeyBuffer);
+
+        } catch (err) {
+            console.error(err);
+            alert("Encryption failed.");
+        }
+    }
+
+    // 3. Decryption
+    async function decryptProcess() {
+        const encryptedMessageB64 = document.getElementById("encryptedPayload").value;
+        const encryptedAesKeyB64 = document.getElementById("encryptedAesKey").value;
+
+        if (!encryptedMessageB64 || !encryptedAesKeyB64) {
+            alert("Please encrypt a message first!");
+            return;
+        }
+
+        try {
+            const encryptedMessageBuffer = base64ToArrayBuffer(encryptedMessageB64);
+            const encryptedAesKeyBuffer = base64ToArrayBuffer(encryptedAesKeyB64);
+
+            // Decrypt AES Key using RSA Private Key
+            const rawAesKey = await window.crypto.subtle.decrypt(
+                { name: "RSA-OAEP" },
+                rsaKeyPair.privateKey,
+                encryptedAesKeyBuffer
+            );
+
+            // Import recovered raw key back into crypto engine
+            const aesKey = await window.crypto.subtle.importKey(
+                "raw",
+                rawAesKey,
+                { name: "AES-GCM", length: 256 },
+                false,
+                ["decrypt"]
+            );
+
+            // Decrypt Ciphertext with recovered AES Key
+            const decryptedMessageBuffer = await window.crypto.subtle.decrypt(
+                { name: "AES-GCM", iv: currentIv },
+                aesKey,
+                encryptedMessageBuffer
+            );
+
+            const decoder = new TextDecoder();
+            document.getElementById("decryptedMessage").value = decoder.decode(decryptedMessageBuffer);
+
+        } catch (err) {
+            console.error(err);
+            alert("Decryption failed. Check key validity or input data.");
+        }
+    }
+
+    // Listeners
+    document.getElementById("encryptBtn").addEventListener("click", encryptProcess);
+    document.getElementById("decryptBtn").addEventListener("click", decryptProcess);
+
+    // Initial setup
+    window.onload = generateRsaKeys;
+</script>
+</body>
+</html>
